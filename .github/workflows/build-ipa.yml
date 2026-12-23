@@ -28,7 +28,8 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             ARCHS=arm64 \
-            IPHONEOS_DEPLOYMENT_TARGET=12.0 \
+            IPHONEOS_DEPLOYMENT_TARGET=12.2 \
+            OTHER_LDFLAGS="-Wl,-no_fixup_chains" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
