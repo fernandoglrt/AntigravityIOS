@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Antigravity</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background-color: #0b0d12; color: #eceff4;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px; overflow: hidden; -webkit-text-size-adjust: 100%;
+    }
+    #app {
+      display: -webkit-flex; display: flex;
+      -webkit-flex-direction: column; flex-direction: column;
+      width: 100%; height: 100%;
+    }
+    .header {
+      -webkit-flex-shrink: 0; flex-shrink: 0;
+      background-color: #131722;
+      border-bottom: 1px solid #232a3b;
+      padding: 10px 12px;
+      padding-top: 26px;
+      padding-top: calc(10px + constant(safe-area-inset-top));
+      padding-top: calc(10px + env(safe-area-inset-top));
+      display: -webkit-flex; display: flex;
+      -webkit-align-items: center; align-items: center;
+      -webkit-justify-content: space-between; justify-content: space-between;
+    }
+    .header-left, .header-right {
+      display: -webkit-flex; display: flex;
+      -webkit-align-items: center; align-items: center;
+    }
+    .icon-btn {
+      background: #1c2233; border: 1px solid #2b344a; color: #d8dee9;
+      border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 600;
+    }
+    .icon-btn:active { background: #2b344a; }
+    .brand { margin-left: 10px; }
+    .brand-title { font-size: 15px; font-weight: 700; color: #fff; }
+    .brand-sub {
+      font-size: 11px; color: #8b9bb4; max-width: 155px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .header-right .icon-btn { margin-left: 6px; }
+
+    .messages {
+      -webkit-flex: 1; flex: 1;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 14px 12px;
+    }
+    .empty-state { text-align: center; margin-top: 42px; padding: 0 18px; }
+    .empty-logo {
+      display: inline-block; width: 56px; height: 56px; line-height: 56px;
+      border-radius: 16px; background: #1d2842; border: 1px solid #354975;
+      color: #6ea8fe; font-size: 28px; font-weight: 700; margin-bottom: 12px;
+    }
+    .empty-title { font-size: 19px; font-weight: 700; margin-bottom: 6px; color: #fff; }
+    .empty-desc { font-size: 13px; color: #8b9bb4; line-height: 1.45; margin-bottom: 18px; }
+    .primary-btn {
+      background: #3b82f6; color: #fff; border: none; border-radius: 10px;
+      padding: 10px 16px; font-size: 14px; font-weight: 600;
+    }
+    .primary-btn:active { background: #2563eb; }
+
+    .msg-row {
+      margin-bottom: 12px;
+      display: -webkit-flex; display: flex;
+      -webkit-flex-direction: column; flex-direction: column;
+    }
+    .msg-row.user { -webkit-align-items: flex-end; align-items: flex-end; }
+    .msg-row.assistant { -webkit-align-items: flex-start; align-items: flex-start; }
+    .msg-bubble {
+      max-width: 88%; padding: 10px 12px; border-radius: 14px;
+      line-height: 1.45; word-wrap: break-word; font-size: 14px;
+    }
+    .msg-row.user .msg-bubble {
+      background-color: #2563eb; color: #fff; border-bottom-right-radius: 4px;
+    }
+    .msg-row.assistant .msg-bubble {
+      background-color: #161b28; border: 1px solid #252e42;
+      color: #e5e9f0; border-bottom-left-radius: 4px;
+    }
+    .msg-row.error .msg-bubble {
+      background-color: #36171d; border: 1px solid #7f2938; color: #ffb3be;
+    }
+    .msg-bubble img { max-width: 100%; border-radius: 8px; margin-bottom: 6px; display: block; }
+    .msg-bubble pre {
+      background: #0b0d12; border: 1px solid #252e42; border-radius: 8px;
+      padding: 8px; overflow-x: auto; font-family: Menlo, Consolas, monospace;
+      font-size: 12px; margin: 6px 0; white-space: pre;
+    }
+    .msg-bubble code {
+      background: #0b0d12; padding: 1px 4px; border-radius: 4px;
+      font-family: Menlo, Consolas, monospace; font-size: 12px;
+    }
+    .msg-bubble pre code { background: transparent; padding: 0; }
+    .copy-bar { margin-top: 4px; }
+    .copy-btn {
+      background: transparent; border: 1px solid #2b344a; color: #8b9bb4;
+      border-radius: 6px; padding: 3px 8px; font-size: 11px;
+    }
+
+    .attach-preview {
+      display: none; background: #131722; border-top: 1px solid #232a3b;
+      padding: 8px 12px; -webkit-align-items: center; align-items: center;
+      -webkit-justify-content: space-between; justify-content: space-between;
+    }
+    .attach-preview.show { display: -webkit-flex; display: flex; }
+    .attach-info {
+      display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+      font-size: 12px; color: #a3b3cc;
+    }
+    .attach-info img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; margin-right: 8px; }
+
+    .composer {
+      -webkit-flex-shrink: 0; flex-shrink: 0;
+      background-color: #131722; border-top: 1px solid #232a3b;
+      padding: 8px 10px;
+      padding-bottom: calc(8px + constant(safe-area-inset-bottom));
+      padding-bottom: calc(8px + env(safe-area-inset-bottom));
+      display: -webkit-flex; display: flex;
+      -webkit-align-items: flex-end; align-items: flex-end;
+    }
+    .composer textarea {
+      -webkit-flex: 1; flex: 1;
+      background: #0b0d12; color: #fff; border: 1px solid #2b344a;
+      border-radius: 18px; padding: 9px 12px; font-size: 15px; font-family: inherit;
+      resize: none; max-height: 110px; min-height: 38px; line-height: 1.3;
+      outline: none; -webkit-appearance: none;
+    }
+    .cam-btn {
+      background: #1c2233; border: 1px solid #2b344a; color: #cbd5e1;
+      border-radius: 50%; width: 36px; height: 36px; font-size: 18px;
+      margin-right: 6px; -webkit-flex-shrink: 0; flex-shrink: 0;
+    }
+    .send-btn {
+      background: #3b82f6; border: none; color: #fff; border-radius: 18px;
+      height: 36px; padding: 0 14px; font-size: 14px; font-weight: 700;
+      margin-left: 6px; -webkit-flex-shrink: 0; flex-shrink: 0;
+    }
+    .send-btn:disabled { background: #24324d; color: #6b7a94; }
+
+    .overlay {
+      display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75); z-index: 100;
+    }
+    .overlay.show { display: block; }
+    .drawer {
+      position: fixed; top: 0; bottom: 0; left: 0; width: 82%; max-width: 300px;
+      background: #131722; border-right: 1px solid #232a3b; z-index: 101;
+      display: none; -webkit-flex-direction: column; flex-direction: column;
+      padding-top: 20px;
+    }
+    .drawer.show { display: -webkit-flex; display: flex; }
+    .modal {
+      position: fixed; top: 5%; left: 4%; right: 4%; bottom: 5%;
+      background: #131722; border: 1px solid #2b344a; border-radius: 14px;
+      z-index: 102; display: none; -webkit-flex-direction: column; flex-direction: column;
+      overflow: hidden;
+    }
+    .modal.show { display: -webkit-flex; display: flex; }
+    .panel-header {
+      padding: 12px 14px; border-bottom: 1px solid #232a3b;
+      display: -webkit-flex; display: flex;
+      -webkit-align-items: center; align-items: center;
+      -webkit-justify-content: space-between; justify-content: space-between;
+      font-weight: 700; font-size: 15px;
+    }
+    .panel-body {
+      -webkit-flex: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 12px 14px;
+    }
+    .chat-item {
+      padding: 10px; border-radius: 10px; background: #1a2030;
+      border: 1px solid #252e42; margin-bottom: 8px;
+      display: -webkit-flex; display: flex;
+      -webkit-align-items: center; align-items: center;
+      -webkit-justify-content: space-between; justify-content: space-between;
+    }
+    .chat-item.active { border-color: #3b82f6; background: #1d2a45; }
+    .chat-item-title {
+      font-size: 13px; color: #eceff4; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; -webkit-flex: 1; flex: 1; margin-right: 8px;
+    }
+    .danger-btn {
+      background: #471d24; border: 1px solid #7f2938; color: #ffb3be;
+      border-radius: 6px; padding: 4px 8px; font-size: 12px;
+    }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; color: #9aa9c4; margin-bottom: 4px; font-weight: 600; }
+    .field input, .field select, .field textarea {
+      width: 100%; background: #0b0d12; color: #fff; border: 1px solid #2b344a;
+      border-radius: 8px; padding: 9px 10px; font-size: 14px; -webkit-appearance: none;
+      font-family: inherit;
+    }
+    .account-card {
+      background: #1a2030; border: 1px solid #252e42; border-radius: 10px;
+      padding: 10px; margin-bottom: 8px;
+    }
+    .account-card.active { border-color: #3b82f6; background: #192640; }
+    .account-name { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+    .account-meta { font-size: 11px; color: #8b9bb4; margin-bottom: 8px; }
+    .account-actions button { margin-right: 6px; }
+    .hint {
+      font-size: 11px; color: #8b9bb4; line-height: 1.4; background: #0e121b;
+      border: 1px solid #232a3b; border-radius: 8px; padding: 8px 10px; margin-bottom: 12px;
+    }
+    .status-msg { font-size: 12px; margin-top: 8px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="header">
+      <div class="header-left">
+        <button class="icon-btn" id="btnMenu" type="button">Chats</button>
+        <div class="brand">
+          <div class="brand-title">Antigravity</div>
+          <div class="brand-sub" id="activeAccountLabel">Nenhuma conta conectada</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="btnNewChat" type="button">+ Novo</button>
+        <button class="icon-btn" id="btnAccounts" type="button">Contas</button>
+      </div>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="attach-preview" id="attachPreview">
+      <div class="attach-info">
+        <img id="attachThumb" src="" alt="">
+        <span>Imagem anexada</span>
+      </div>
+      <button class="danger-btn" id="btnRemoveAttach" type="button">Remover</button>
+    </div>
+
+    <div class="composer">
+      <input type="file" id="fileInput" accept="image/*" style="display:none">
+      <button class="cam-btn" id="btnAttach" type="button">+</button>
+      <textarea id="msgInput" rows="1" placeholder="Mensagem..."></textarea>
+      <button class="send-btn" id="btnSend" type="button">Enviar</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="drawer" id="chatsDrawer">
+    <div class="panel-header">
+      <span>Conversas</span>
+      <button class="icon-btn" id="btnCloseDrawer" type="button">Fechar</button>
+    </div>
+    <div class="panel-body" id="chatsList"></div>
+  </div>
+
+  <div class="modal" id="accountsModal">
+    <div class="panel-header">
+      <span>Minhas Contas de IA</span>
+      <button class="icon-btn" id="btnCloseAccounts" type="button">Fechar</button>
+    </div>
+    <div class="panel-body">
+      <div id="accountsList"></div>
+      <hr style="border:none;border-top:1px solid #232a3b;margin:14px 0;">
+      <div style="font-weight:700;margin-bottom:8px;">Adicionar nova conta</div>
+      <div class="hint">
+        <strong>Grátis sem cartão:</strong> Google Gemini em <code>aistudio.google.com/apikey</code>, OpenRouter (<code>openrouter.ai</code>) ou Groq (<code>console.groq.com</code>).
+      </div>
+
+      <div class="field">
+        <label for="accName">Nome da conta</label>
+        <input type="text" id="accName" placeholder="Ex: Meu Gemini">
+      </div>
+      <div class="field">
+        <label for="accProvider">Provedor</label>
+        <select id="accProvider">
+          <option value="gemini">Google Gemini (aistudio.google.com)</option>
+          <option value="openrouter">OpenRouter (vários modelos / grátis)</option>
+          <option value="groq">Groq (Llama 3 ultra rápido / grátis)</option>
+          <option value="openai">OpenAI (ChatGPT API)</option>
+          <option value="custom">Endpoint Customizado (Ollama / Local)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="accModel">Modelo</label>
+        <input type="text" id="accModel" value="gemini-2.5-flash">
+      </div>
+      <div class="field" id="customUrlField" style="display:none;">
+        <label for="accUrl">URL do Endpoint</label>
+        <input type="text" id="accUrl" value="http://192.168.0.10:11434/v1/chat/completions">
+      </div>
+      <div class="field">
+        <label for="accKey">API Key</label>
+        <input type="password" id="accKey" placeholder="Cole sua API Key aqui">
+      </div>
+      <div class="field">
+        <label for="accSystem">System Prompt (opcional)</label>
+        <textarea id="accSystem" rows="2" placeholder="Ex: Responda sempre em português de forma direta."></textarea>
+      </div>
+
+      <div style="display:-webkit-flex;display:flex;">
+        <button class="icon-btn" id="btnTestAccount" type="button" style="-webkit-flex:1;flex:1;margin-right:8px;padding:10px;">Testar Conexão</button>
+        <button class="primary-btn" id="btnSaveAccount" type="button" style="-webkit-flex:1;flex:1;">Salvar e Usar</button>
+      </div>
+      <div class="status-msg" id="accStatus"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'antigravity_native_v1';
+      var pendingCallbacks = {};
+
+      window.__nativeFetchCallback = function (res) {
+        var cb = pendingCallbacks[res.id];
+        if (!cb) return;
+        delete pendingCallbacks[res.id];
+        cb(res);
+      };
+
+      function nativeFetch(url, method, headers, body, callback) {
+        var id = 'req_' + (new Date().getTime()) + '_' + Math.floor(Math.random() * 100000);
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nativeFetch) {
+          pendingCallbacks[id] = callback;
+          window.webkit.messageHandlers.nativeFetch.postMessage({
+            id: id,
+            url: url,
+            method: method || 'POST',
+            headers: headers || {},
+            body: body || ''
+          });
+        } else {
+          // Fallback for browser testing
+          var xhr = new XMLHttpRequest();
+          xhr.open(method || 'POST', url, true);
+          for (var k in headers) {
+            if (headers.hasOwnProperty(k)) xhr.setRequestHeader(k, headers[k]);
+          }
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) return;
+            callback({ id: id, status: xhr.status, text: xhr.responseText || '', error: null });
+          };
+          xhr.onerror = function () {
+            callback({ id: id, status: 0, text: '', error: 'Erro de rede' });
+          };
+          xhr.send(body || '');
+        }
+      }
+
+      var state = { accounts: [], activeAccountId: null, chats: [], activeChatId: null };
+      var pendingImage = null;
+      var isSending = false;
+
+      var elMessages = document.getElementById('messages');
+      var elInput = document.getElementById('msgInput');
+      var elBtnSend = document.getElementById('btnSend');
+      var elActiveLabel = document.getElementById('activeAccountLabel');
+      var elOverlay = document.getElementById('overlay');
+      var elChatsDrawer = document.getElementById('chatsDrawer');
+      var elAccountsModal = document.getElementById('accountsModal');
+      var elChatsList = document.getElementById('chatsList');
+      var elAccountsList = document.getElementById('accountsList');
+      var elAttachPreview = document.getElementById('attachPreview');
+      var elAttachThumb = document.getElementById('attachThumb');
+      var elFileInput = document.getElementById('fileInput');
+      var elAccName = document.getElementById('accName');
+      var elAccProvider = document.getElementById('accProvider');
+      var elAccModel = document.getElementById('accModel');
+      var elAccUrl = document.getElementById('accUrl');
+      var elCustomUrlField = document.getElementById('customUrlField');
+      var elAccKey = document.getElementById('accKey');
+      var elAccSystem = document.getElementById('accSystem');
+      var elAccStatus = document.getElementById('accStatus');
+
+      function uid() { return 'id_' + (new Date().getTime()) + '_' + Math.floor(Math.random() * 100000); }
+      function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && p.accounts) state.accounts = p.accounts;
+            if (p && p.activeAccountId) state.activeAccountId = p.activeAccountId;
+            if (p && p.chats) state.chats = p.chats;
+            if (p && p.activeChatId) state.activeChatId = p.activeChatId;
+          }
+        } catch (e) {}
+      }
+
+      function getActiveAccount() {
+        for (var i = 0; i < state.accounts.length; i++) {
+          if (state.accounts[i].id === state.activeAccountId) return state.accounts[i];
+        }
+        return state.accounts.length > 0 ? state.accounts[0] : null;
+      }
+
+      function getActiveChat() {
+        for (var i = 0; i < state.chats.length; i++) {
+          if (state.chats[i].id === state.activeChatId) return state.chats[i];
+        }
+        return null;
+      }
+
+      function ensureChat() {
+        var c = getActiveChat();
+        if (!c) {
+          c = { id: uid(), title: 'Nova conversa', messages: [] };
+          state.chats.unshift(c);
+          state.activeChatId = c.id;
+          saveState();
+        }
+        return c;
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function formatText(t) {
+        var s = escapeHtml(t);
+        s = s.replace(/```(?:[a-zA-Z0-9_+\-]*)\n?([\s\S]*?)```/g, function (_, code) {
+          return '<pre><code>' + code.replace(/^\n/, '') + '</code></pre>';
+        });
+        s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+        s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+        s = s.replace(/\n/g, '<br>');
+        return s;
+      }
+
+      function copyText(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function renderHeader() {
+        var acc = getActiveAccount();
+        elActiveLabel.textContent = acc ? (acc.name + ' • ' + acc.model) : 'Toque em Contas para conectar';
+      }
+
+      function renderMessages() {
+        var chat = getActiveChat();
+        var acc = getActiveAccount();
+        elMessages.innerHTML = '';
+
+        if (!chat || chat.messages.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'empty-state';
+          if (!acc) {
+            empty.innerHTML =
+              '<div class="empty-logo">A</div>' +
+              '<div class="empty-title">Bem-vindo ao Antigravity</div>' +
+              '<div class="empty-desc">Conecte sua conta do Google Gemini (grátis), OpenRouter, Groq ou OpenAI para conversar direto no seu iPhone 6.</div>' +
+              '<button class="primary-btn" id="btnEmptyConnect" type="button">Conectar minha conta</button>';
+          } else {
+            empty.innerHTML =
+              '<div class="empty-logo">A</div>' +
+              '<div class="empty-title">Pronto para conversar</div>' +
+              '<div class="empty-desc">Usando <strong>' + escapeHtml(acc.name) + '</strong> (' + escapeHtml(acc.model) + ').<br>Envie uma mensagem ou anexe uma foto.</div>';
+          }
+          elMessages.appendChild(empty);
+          var btnE = document.getElementById('btnEmptyConnect');
+          if (btnE) btnE.onclick = openAccountsModal;
+          return;
+        }
+
+        for (var i = 0; i < chat.messages.length; i++) {
+          (function (m) {
+            var row = document.createElement('div');
+            row.className = 'msg-row ' + m.role + (m.isError ? ' error' : '');
+            var bubble = document.createElement('div');
+            bubble.className = 'msg-bubble';
+            var html = '';
+            if (m.imageDataUrl) html += '<img src="' + m.imageDataUrl + '" alt="Imagem">';
+            html += formatText(m.text);
+            bubble.innerHTML = html;
+            row.appendChild(bubble);
+
+            if (m.role === 'assistant' && !m.isError) {
+              var bar = document.createElement('div');
+              bar.className = 'copy-bar';
+              var cb = document.createElement('button');
+              cb.className = 'copy-btn';
+              cb.type = 'button';
+              cb.textContent = 'Copiar';
+              cb.onclick = function () {
+                copyText(m.text);
+                cb.textContent = 'Copiado!';
+                setTimeout(function () { cb.textContent = 'Copiar'; }, 1200);
+              };
+              bar.appendChild(cb);
+              row.appendChild(bar);
+            }
+            elMessages.appendChild(row);
+          })(chat.messages[i]);
+        }
+
+        if (isSending) {
+          var tr = document.createElement('div');
+          tr.className = 'msg-row assistant';
+          var tb = document.createElement('div');
+          tb.className = 'msg-bubble';
+          tb.style.color = '#8b9bb4';
+          tb.textContent = 'Pensando...';
+          tr.appendChild(tb);
+          elMessages.appendChild(tr);
+        }
+        elMessages.scrollTop = elMessages.scrollHeight;
+      }
+
+      function renderChatsList() {
+        elChatsList.innerHTML = '';
+        if (state.chats.length === 0) {
+          elChatsList.innerHTML = '<div style="color:#8b9bb4;font-size:13px;">Nenhuma conversa ainda.</div>';
+          return;
+        }
+        for (var i = 0; i < state.chats.length; i++) {
+          (function (chat) {
+            var item = document.createElement('div');
+            item.className = 'chat-item' + (chat.id === state.activeChatId ? ' active' : '');
+            var title = document.createElement('div');
+            title.className = 'chat-item-title';
+            title.textContent = chat.title || 'Nova conversa';
+            title.onclick = function () {
+              state.activeChatId = chat.id;
+              saveState();
+              closeModals();
+              renderMessages();
+            };
+            var del = document.createElement('button');
+            del.className = 'danger-btn';
+            del.type = 'button';
+            del.textContent = 'X';
+            del.onclick = function () {
+              state.chats = state.chats.filter(function (c) { return c.id !== chat.id; });
+              if (state.activeChatId === chat.id) state.activeChatId = state.chats.length > 0 ? state.chats[0].id : null;
+              saveState();
+              renderChatsList();
+              renderMessages();
+            };
+            item.appendChild(title);
+            item.appendChild(del);
+            elChatsList.appendChild(item);
+          })(state.chats[i]);
+        }
+      }
+
+      function renderAccountsList() {
+        elAccountsList.innerHTML = '';
+        if (state.accounts.length === 0) {
+          elAccountsList.innerHTML = '<div style="color:#8b9bb4;font-size:13px;margin-bottom:8px;">Nenhuma conta salva. Adicione uma abaixo.</div>';
+          return;
+        }
+        var activeAcc = getActiveAccount();
+        for (var i = 0; i < state.accounts.length; i++) {
+          (function (acc) {
+            var isAct = activeAcc && activeAcc.id === acc.id;
+            var card = document.createElement('div');
+            card.className = 'account-card' + (isAct ? ' active' : '');
+            var masked = acc.apiKey ? (acc.apiKey.slice(0, 4) + '...' + acc.apiKey.slice(-4)) : 'sem chave';
+            card.innerHTML =
+              '<div class="account-name">' + escapeHtml(acc.name) + (isAct ? ' (Ativa)' : '') + '</div>' +
+              '<div class="account-meta">' + escapeHtml(acc.provider.toUpperCase()) + ' • ' + escapeHtml(acc.model) + ' • ' + escapeHtml(masked) + '</div>' +
+              '<div class="account-actions"></div>';
+            var actions = card.querySelector('.account-actions');
+            if (!isAct) {
+              var uBtn = document.createElement('button');
+              uBtn.className = 'icon-btn';
+              uBtn.type = 'button';
+              uBtn.textContent = 'Usar esta';
+              uBtn.onclick = function () {
+                state.activeAccountId = acc.id;
+                saveState();
+                renderHeader();
+                renderAccountsList();
+                renderMessages();
+              };
+              actions.appendChild(uBtn);
+            }
+            var dBtn = document.createElement('button');
+            dBtn.className = 'danger-btn';
+            dBtn.type = 'button';
+            dBtn.textContent = 'Remover';
+            dBtn.onclick = function () {
+              state.accounts = state.accounts.filter(function (a) { return a.id !== acc.id; });
+              if (state.activeAccountId === acc.id) state.activeAccountId = state.accounts.length > 0 ? state.accounts[0].id : null;
+              saveState();
+              renderHeader();
+              renderAccountsList();
+              renderMessages();
+            };
+            actions.appendChild(dBtn);
+            elAccountsList.appendChild(card);
+          })(state.accounts[i]);
+        }
+      }
+
+      function closeModals() {
+        elOverlay.className = 'overlay';
+        elChatsDrawer.className = 'drawer';
+        elAccountsModal.className = 'modal';
+      }
+      function openChatsDrawer() {
+        renderChatsList();
+        elOverlay.className = 'overlay show';
+        elChatsDrawer.className = 'drawer show';
+      }
+      function openAccountsModal() {
+        elAccStatus.textContent = '';
+        renderAccountsList();
+        elOverlay.className = 'overlay show';
+        elAccountsModal.className = 'modal show';
+      }
+
+      function callAI(acc, messages, callback) {
+        var url = '';
+        var headers = { 'Content-Type': 'application/json' };
+        var payload = null;
+
+        if (acc.provider === 'gemini') {
+          url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+            encodeURIComponent(acc.model) + ':generateContent?key=' + encodeURIComponent(acc.apiKey);
+          var contents = [];
+          for (var i = 0; i < messages.length; i++) {
+            var m = messages[i];
+            if (m.isError) continue;
+            var parts = [];
+            if (m.imageBase64 && m.imageMime) {
+              parts.push({ inline_data: { mime_type: m.imageMime, data: m.imageBase64 } });
+            }
+            if (m.text) parts.push({ text: m.text });
+            contents.push({ role: m.role === 'assistant' ? 'model' : 'user', parts: parts });
+          }
+          payload = { contents: contents };
+          if (acc.systemPrompt) {
+            payload.system_instruction = { parts: [{ text: acc.systemPrompt }] };
+          }
+        } else {
+          if (acc.provider === 'openrouter') {
+            url = 'https://openrouter.ai/api/v1/chat/completions';
+            headers['HTTP-Referer'] = 'https://antigravity.local';
+            headers['X-Title'] = 'Antigravity iOS 12';
+          } else if (acc.provider === 'groq') {
+            url = 'https://api.groq.com/openai/v1/chat/completions';
+          } else if (acc.provider === 'openai') {
+            url = 'https://api.openai.com/v1/chat/completions';
+          } else {
+            url = acc.customUrl || '';
+          }
+          if (acc.apiKey) headers['Authorization'] = 'Bearer ' + acc.apiKey;
+
+          var apiMsgs = [];
+          if (acc.systemPrompt) apiMsgs.push({ role: 'system', content: acc.systemPrompt });
+          for (var j = 0; j < messages.length; j++) {
+            var msg = messages[j];
+            if (msg.isError) continue;
+            if (msg.imageDataUrl) {
+              apiMsgs.push({
+                role: msg.role,
+                content: [
+                  { type: 'text', text: msg.text || 'Descreva esta imagem.' },
+                  { type: 'image_url', image_url: { url: msg.imageDataUrl } }
+                ]
+              });
+            } else {
+              apiMsgs.push({ role: msg.role, content: msg.text });
+            }
+          }
+          payload = { model: acc.model, messages: apiMsgs };
+        }
+
+        nativeFetch(url, 'POST', headers, JSON.stringify(payload), function (res) {
+          if (res.error) { callback(res.error, null); return; }
+          var data = null;
+          try { data = JSON.parse(res.text); } catch (e) {}
+          if (res.status < 200 || res.status >= 300) {
+            var msg = 'Erro HTTP ' + res.status;
+            if (data && data.error && data.error.message) msg = data.error.message;
+            callback(msg, null);
+            return;
+          }
+          var reply = '';
+          try {
+            if (acc.provider === 'gemini') {
+              var partsOut = data.candidates[0].content.parts;
+              for (var k = 0; k < partsOut.length; k++) {
+                if (partsOut[k].text) reply += partsOut[k].text;
+              }
+            } else {
+              reply = data.choices[0].message.content;
+            }
+          } catch (e) {
+            callback('Não foi possível ler a resposta da API.', null);
+            return;
+          }
+          callback(null, reply || '(resposta vazia)');
+        });
+      }
+
+      function buildAccountFromForm() {
+        var prov = elAccProvider.value;
+        var name = elAccName.value.replace(/^\s+|\s+$/g, '') || prov.toUpperCase();
+        var model = elAccModel.value.replace(/^\s+|\s+$/g, '');
+        var key = elAccKey.value.replace(/^\s+|\s+$/g, '');
+        var url = elAccUrl.value.replace(/^\s+|\s+$/g, '');
+        var sys = elAccSystem.value.replace(/^\s+|\s+$/g, '');
+
+        if (prov !== 'custom' && !key) {
+          elAccStatus.style.color = '#ff8090';
+          elAccStatus.textContent = 'Cole sua API Key primeiro.';
+          return null;
+        }
+        if (!model) {
+          elAccStatus.style.color = '#ff8090';
+          elAccStatus.textContent = 'Informe o modelo.';
+          return null;
+        }
+        return {
+          id: uid(), name: name, provider: prov, model: model,
+          apiKey: key, customUrl: prov === 'custom' ? url : '', systemPrompt: sys
+        };
+      }
+
+      function sendMessage() {
+        if (isSending) return;
+        var text = elInput.value.replace(/^\s+|\s+$/g, '');
+        if (!text && !pendingImage) return;
+        var acc = getActiveAccount();
+        if (!acc) { openAccountsModal(); return; }
+
+        var chat = ensureChat();
+        var userMsg = { role: 'user', text: text || 'Analise esta imagem.' };
+        if (pendingImage) {
+          userMsg.imageDataUrl = pendingImage.dataUrl;
+          userMsg.imageBase64 = pendingImage.base64;
+          userMsg.imageMime = pendingImage.mimeType;
+        }
+        chat.messages.push(userMsg);
+        if (chat.messages.length === 1) chat.title = userMsg.text.slice(0, 32);
+
+        elInput.value = '';
+        elInput.style.height = 'auto';
+        clearAttachment();
+
+        isSending = true;
+        elBtnSend.disabled = true;
+        saveState();
+        renderMessages();
+
+        callAI(acc, chat.messages, function (err, reply) {
+          isSending = false;
+          elBtnSend.disabled = false;
+          if (err) chat.messages.push({ role: 'assistant', text: 'Erro: ' + err, isError: true });
+          else chat.messages.push({ role: 'assistant', text: reply });
+          for (var i = 0; i < chat.messages.length; i++) {
+            if (chat.messages[i].imageBase64) delete chat.messages[i].imageBase64;
+          }
+          saveState();
+          renderMessages();
+        });
+      }
+
+      function clearAttachment() {
+        pendingImage = null;
+        elFileInput.value = '';
+        elAttachThumb.src = '';
+        elAttachPreview.className = 'attach-preview';
+      }
+
+      document.getElementById('btnMenu').onclick = openChatsDrawer;
+      document.getElementById('btnAccounts').onclick = openAccountsModal;
+      document.getElementById('btnCloseDrawer').onclick = closeModals;
+      document.getElementById('btnCloseAccounts').onclick = closeModals;
+      elOverlay.onclick = closeModals;
+
+      document.getElementById('btnNewChat').onclick = function () {
+        var chat = { id: uid(), title: 'Nova conversa', messages: [] };
+        state.chats.unshift(chat);
+        state.activeChatId = chat.id;
+        saveState();
+        renderMessages();
+      };
+
+      elAccProvider.onchange = function () {
+        var v = elAccProvider.value;
+        elCustomUrlField.style.display = (v === 'custom') ? 'block' : 'none';
+        if (v === 'gemini') elAccModel.value = 'gemini-2.5-flash';
+        else if (v === 'openrouter') elAccModel.value = 'google/gemini-2.0-flash-exp:free';
+        else if (v === 'groq') elAccModel.value = 'llama-3.3-70b-versatile';
+        else if (v === 'openai') elAccModel.value = 'gpt-4o-mini';
+        else elAccModel.value = 'llama3';
+      };
+
+      document.getElementById('btnTestAccount').onclick = function () {
+        var acc = buildAccountFromForm();
+        if (!acc) return;
+        elAccStatus.style.color = '#8b9bb4';
+        elAccStatus.textContent = 'Testando conexão...';
+        callAI(acc, [{ role: 'user', text: 'Responda apenas: OK' }], function (err, reply) {
+          if (err) {
+            elAccStatus.style.color = '#ff8090';
+            elAccStatus.textContent = 'Falha: ' + err;
+          } else {
+            elAccStatus.style.color = '#4ade80';
+            elAccStatus.textContent = 'Conectado! Resposta: ' + reply;
+          }
+        });
+      };
+
+      document.getElementById('btnSaveAccount').onclick = function () {
+        var acc = buildAccountFromForm();
+        if (!acc) return;
+        state.accounts.push(acc);
+        state.activeAccountId = acc.id;
+        saveState();
+        elAccName.value = '';
+        elAccKey.value = '';
+        elAccSystem.value = '';
+        renderHeader();
+        renderAccountsList();
+        renderMessages();
+        closeModals();
+      };
+
+      document.getElementById('btnAttach').onclick = function () { elFileInput.click(); };
+      document.getElementById('btnRemoveAttach').onclick = clearAttachment;
+
+      elFileInput.onchange = function () {
+        var file = elFileInput.files && elFileInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var dataUrl = ev.target.result;
+          var parts = dataUrl.split(',');
+          pendingImage = { mimeType: file.type || 'image/jpeg', base64: parts[1] || '', dataUrl: dataUrl };
+          elAttachThumb.src = dataUrl;
+          elAttachPreview.className = 'attach-preview show';
+        };
+        reader.readAsDataURL(file);
+      };
+
+      elBtnSend.onclick = sendMessage;
+      elInput.oninput = function () {
+        elInput.style.height = 'auto';
+        elInput.style.height = Math.min(elInput.scrollHeight, 110) + 'px';
+      };
+
+      loadState();
+      renderHeader();
+      renderMessages();
+    })();
+  </script>
+</body>
+</html>

@@ -19,7 +19,7 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build unsigned iOS 12 arm64 app
+      - name: Build pure Objective-C iOS 12 arm64 app
         run: |
           xcodebuild \
             -project Antigravity.xcodeproj \
@@ -28,14 +28,20 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             ARCHS=arm64 \
-            IPHONEOS_DEPLOYMENT_TARGET=12.2 \
-            OTHER_LDFLAGS="-Wl,-no_fixup_chains" \
+            IPHONEOS_DEPLOYMENT_TARGET=12.0 \
+            GCC_OPTIMIZATION_LEVEL=0 \
+            OTHER_LDFLAGS="-Wl,-ld_classic" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             BUILD_DIR="$PWD/build" \
             build
+
+      - name: Verify linked libraries (no Swift runtime)
+        run: |
+          otool -L build/Release-iphoneos/Antigravity.app/Antigravity
+          ls -la build/Release-iphoneos/Antigravity.app/
 
       - name: Package Antigravity-iOS12.ipa
         run: |
