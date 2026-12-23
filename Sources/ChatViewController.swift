@@ -56,30 +56,28 @@ final class ChatViewController: UIViewController {
     }
 
     private func updateTitleView() {
-        let stack = UIStackView()
-        stack.axis = .vertical
-        stack.alignment = .center
-        stack.spacing = 1
+        let container = UIView(frame: CGRect(x: 0, y: 0, width: 180, height: 36))
 
-        let titleLbl = UILabel()
+        let titleLbl = UILabel(frame: CGRect(x: 0, y: 2, width: 180, height: 18))
         titleLbl.text = "Antigravity"
+        titleLbl.textAlignment = .center
         titleLbl.font = UIFont.systemFont(ofSize: 15, weight: .bold)
         titleLbl.textColor = Theme.textPrimary
 
-        let subLbl = UILabel()
+        let subLbl = UILabel(frame: CGRect(x: 0, y: 20, width: 180, height: 14))
         if let acc = AppStore.shared.activeAccount {
             subLbl.text = "\(acc.name) • \(acc.model)"
         } else {
             subLbl.text = "Toque em Contas"
         }
+        subLbl.textAlignment = .center
         subLbl.font = UIFont.systemFont(ofSize: 11, weight: .regular)
         subLbl.textColor = Theme.textSecondary
         subLbl.lineBreakMode = .byTruncatingTail
 
-        stack.addArrangedSubview(titleLbl)
-        stack.addArrangedSubview(subLbl)
-        stack.frame = CGRect(x: 0, y: 0, width: 170, height: 34)
-        navigationItem.titleView = stack
+        container.addSubview(titleLbl)
+        container.addSubview(subLbl)
+        navigationItem.titleView = container
     }
 
     private func setupViews() {
